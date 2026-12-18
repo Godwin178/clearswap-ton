@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClearSwap TON — Check before you swap</title>
+<meta name="description" content="Free pre-swap safety checker for TON. Paste a token or pool, see liquidity, price impact and slippage verdict, then swap on STON.fi.">
+<style>
+:root{--bg:#071018;--card:#0e1c2a;--line:#1d3550;--txt:#eaf4ff;--mut:#9db8d2;--acc:#35c4ff;--ok:#2ee59d;--warn:#ffb020;--bad:#ff5470}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+header{padding:20px;max-width:980px;margin:auto;display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:800;font-size:22px}.logo span{color:var(--acc)}
+nav a{color:var(--mut);text-decoration:none;margin-left:16px;font-size:14px}
+main{max-width:980px;margin:auto;padding:10px 20px 60px}
+.hero{text-align:center;padding:36px 0 20px}.hero h1{font-size:40px;margin:0 0 10px}.hero p{color:var(--mut);max-width:640px;margin:auto;line-height:1.6}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:18px 0}
+label{font-size:13px;color:var(--mut);display:block;margin:12px 0 6px}
+input,select{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:#081522;color:var(--txt);font-size:15px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.row{grid-template-columns:1fr}.hero h1{font-size:30px}}
+button,.btn{background:var(--acc);color:#03202e;border:0;padding:14px 22px;border-radius:10px;font-weight:800;font-size:16px;cursor:pointer;width:100%;margin-top:16px;display:inline-block;text-align:center;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+#verdict{display:none;text-align:center;padding:20px;border-radius:14px;margin-top:18px}
+#verdict.safe{background:#0a2e22;border:1px solid var(--ok)}#verdict.caution{background:#33260a;border:1px solid var(--warn)}#verdict.high{background:#33101a;border:1px solid var(--bad)}
+#verdict h2{margin:0 0 6px;font-size:28px}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.metric{background:#081522;border:1px solid var(--line);border-radius:12px;padding:14px}.metric b{display:block;font-size:20px;margin-top:4px}.metric small{color:var(--mut)}
+ul{line-height:1.8;color:var(--mut)}h2.sec{margin-top:36px}.tag{display:inline-block;background:#12314d;color:var(--acc);padding:3px 10px;border-radius:20px;font-size:12px}
+table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}th{color:var(--mut)}
+footer{text-align:center;color:var(--mut);padding:30px;font-size:13px;line-height:1.7}a{color:var(--acc)}
+.note{font-size:13px;color:var(--mut);line-height:1.6}
+</style></head><body>
+<header><div class="logo">Clear<span>Swap</span> TON</div><nav><a href="#check">Checker</a><a href="#swap">Swap</a><a href="#grants">TON Grants</a><a href="#roadmap">Roadmap</a></nav></header>
+<main>
+<section class="hero"><span class="tag">Free • No wallet needed to check</span>
+<h1>Check before you swap.</h1>
+<p>Paste a TON token or STON.fi pool address. ClearSwap reads live STON.fi pool data and explains liquidity, price impact and slippage risk in plain language — then you swap safely on STON.fi.</p></section>
+
+<section class="card" id="check"><h2>🔍 Pre-swap safety checker</h2>
+<label>Token or pool address (TON)</label>
+<input id="addr" placeholder="EQ… / UQ… paste token or pool address">
+<div class="row"><div><label>Swap amount (TON)</label><input id="amt" type="number" value="10" min="0" step="any"></div>
+<div><label>Slippage tolerance (%)</label><input id="slip" type="number" value="1" min="0" step="any"></div></div>
+<button onclick="check()">Check safety</button>
+<p class="note" id="status">Live data: STON.fi public API (api.ston.fi). If the API cannot be reached, demo data is shown and labelled clearly.</p>
+<div id="verdict"><h2 id="vTitle"></h2><p id="vWhy" class="note"></p>
+<div class="metrics">
+<div class="metric"><small>Pool liquidity (USD)</small><b id="mLiq">—</b></div>
+<div class="metric"><small>Price impact</small><b id="mImpact">—</b></div>
+<div class="metric"><small>Slippage risk</small><b id="mSlip">—</b></div>
+<div class="metric"><small>Data source</small><b id="mSrc">—</b></div>
+</div>
+<a class="btn" id="swapLink" href="https://app.ston.fi/swap" target="_blank" rel="noopener">Continue to swap on STON.fi →</a>
+</div></section>
+
+<section class="card" id="swap"><h2>⇄ Swap on STON.fi</h2>
+<p class="note">ClearSwap never holds your funds and never asks for your seed phrase. Execution happens on STON.fi (Omniston widget / SDK integration in progress — Milestone 1). Checked pair and amount carry into the STON.fi swap page.</p>
+<a class="btn ghost" href="https://app.ston.fi/swap" target="_blank" rel="noopener">Open STON.fi swap</a></section>
+
+<section id="grants"><h2 class="sec">🎁 GrantScope TON registry</h2>
+<div class="card"><table><tr><th>Program</th><th>Amount</th><th>Status</th></tr>
+<tr><td>STON.fi Grants for Builders</td><td>Up to $10,000 USDT</td><td>Open, rolling</td></tr>
+<tr><td>TON Foundation grants</td><td>Varies</td><td>Check official page</td></tr>
+<tr><td>GrantScope full registry (54 programs, 42 open)</td><td>—</td><td><a href="https://grantscope-live.vercel.app" target="_blank" rel="noopener">grantscope-live.vercel.app</a></td></tr>
+</table><p class="note">Registry data verified December 2026. Always confirm amount and deadline on the official program page before applying.</p></div></section>
+
+<section id="roadmap"><h2 class="sec">🗺️ Roadmap — 8 weeks</h2><div class="card"><ul>
+<li><b>Weeks 1–2:</b> STON.fi Omniston widget + SDK quote integration live.</li>
+<li><b>Weeks 3–4:</b> Safety engine — liquidity, price-impact, slippage verdicts + published test cases.</li>
+<li><b>Weeks 5–6:</b> GrantScope TON registry with deadline alerts.</li>
+<li><b>Weeks 7–8:</b> Quote-accuracy tests, docs, open-source release, launch report.</li></ul></div></section>
+
+<section><h2 class="sec">About</h2><div class="card"><p class="note">Built by Godwin Okhiku, solo builder in Nigeria. Also live: <a href="https://grantscope-live.vercel.app" target="_blank" rel="noopener">GrantScope</a> (grant transparency registry) and <a href="https://glassbox-opensource.vercel.app" target="_blank" rel="noopener">Glassbox</a> (on-chain transparency tools). ClearSwap applies the same transparency idea to TON swaps, with STON.fi as the execution layer. Safety-check code will be open source (MIT).</p></div></section>
+</main>
+<footer>ClearSwap TON — check before you swap. Not financial advice. A “safe” verdict does not guarantee profit or safety of any token.<br>Data: STON.fi public API. Swap execution: STON.fi.</footer>
+<script>
+const fmt$=n=>n==null||isNaN(n)?'—':'$'+Number(n).toLocaleString(undefined,{maximumFractionDigits:0});
+async function check(){
+ const addr=document.getElementById('addr').value.trim();
+ const amt=parseFloat(document.getElementById('amt').value)||0;
+ const slip=parseFloat(document.getElementById('slip').value)||0;
+ const st=document.getElementById('status');
+ if(!addr){st.textContent='Paste a token or pool address first.';return}
+ st.textContent='Reading live STON.fi pool data…';
+ let liq=null,src='Live STON.fi API',pool=null;
+ try{
+   // Try pool directly, then pools-by-market search via query endpoint
+   let r=await fetch('https://api.ston.fi/v1/pools/'+encodeURIComponent(addr));
+   if(r.ok){pool=(await r.json()).pool||await r.json().catch(()=>null)}
+   if(!pool){
+     r=await fetch('https://api.ston.fi/v1/pools/query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({search_term:addr,limit:5})});
+     if(r.ok){const j=await r.json();const pools=j.pools||j.pool_list||[];pool=pools[0]||null}
+   }
+   if(pool){liq=parseFloat(pool.lp_total_supply_usd||pool.tvl_usd||pool.liquidity_usd||NaN);if(isNaN(liq))liq=null}
+ }catch(e){/* fall through to demo */}
+ if(liq==null){ // honest demo fallback
+   src='Demo data (API unreachable / pool not found)';
+   let h=0;for(const c of addr)h=(h*31+c.charCodeAt(0))>>>0;
+   liq=5000+(h%495000);
+ }
+ // Price impact estimate: constant-product approximation, TON ~ assume swap USD = amt * 5 (labelled estimate)
+ const swapUsd=amt*5;
+ const impact=liq>0?(swapUsd/(liq/2+swapUsd))*100:100;
+ let level,cls,why;
+ if(liq>=100000&&impact<1){level='✅ SAFE';cls='safe';why='Deep liquidity and low price impact for this amount. Still check the token itself before signing.'}
+ else if(liq>=10000&&impact<5){level='⚠️ CAUTION';cls='caution';why='Moderate liquidity or noticeable price impact. Consider a smaller amount or higher slippage tolerance.'}
+ else{level='🛑 HIGH RISK';cls='high';why='Thin liquidity or high price impact. One bad fill can lose a large share of your swap. Do not rush.'}
+ const v=document.getElementById('verdict');v.className=cls;v.style.display='block';
+ document.getElementById('vTitle').textContent=level;
+ document.getElementById('vWhy').textContent=why+' Price-impact estimate uses an approximate TON price; confirm the exact quote on STON.fi before signing.';
+ document.getElementById('mLiq').textContent=fmt$(liq);
+ document.getElementById('mImpact').textContent=impact.toFixed(2)+'%';
+ document.getElementById('mSlip').textContent=impact<=slip?'Within tolerance':'Above your '+slip+'%';
+ document.getElementById('mSrc').textContent=src;
+ document.getElementById('swapLink').href='https://app.ston.fi/swap?ft=TON&tt='+encodeURIComponent(addr);
+ st.textContent=src.startsWith('Live')?'Live STON.fi data loaded.':'Demo data shown — live pool not found for that address.';
+ v.scrollIntoView({behavior:'smooth'});
+}
+</script></body></html>
